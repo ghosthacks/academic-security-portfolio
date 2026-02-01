@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GhostHacks — Academic Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#020a14; font-family:'Rajdhani',sans-serif; color:#c8e6f0; min-height:100vh; overflow-x:hidden; }
+    .grid-bg { position:fixed; top:0; left:0; width:100%; height:100%; background-image: linear-gradient(rgba(0,200,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,200,255,0.03) 1px, transparent 1px); background-size:50px 50px; pointer-events:none; z-index:0; }
+    .particle { position:fixed; background:rgba(0,200,255,0.6); border-radius:50%; pointer-events:none; z-index:0; animation:floatParticle linear infinite; }
+    @keyframes floatParticle { 0%{transform:translateY(100vh) translateX(0);opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{transform:translateY(-100px) translateX(60px);opacity:0} }
+    .page-container { position:relative; z-index:1; width:100%; max-width:1100px; margin:0 auto; padding:40px 20px 60px; display:flex; flex-direction:column; align-items:center; gap:28px; }
+    .title-section { text-align:center; }
+    .title-main { font-family:'Rajdhani',sans-serif; font-size:2.6rem; font-weight:700; letter-spacing:6px; text-transform:uppercase; background:linear-gradient(135deg,#00c8ff,#00ff88,#00c8ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; filter:drop-shadow(0 0 20px rgba(0,200,255,0.3)); }
+    .title-sub { font-family:'Share Tech Mono',monospace; font-size:0.85rem; color:rgba(0,200,255,0.5); letter-spacing:4px; margin-top:6px; text-transform:uppercase; }
+    .title-line { width:200px; height:1px; background:linear-gradient(90deg,transparent,rgba(0,200,255,0.5),transparent); margin:12px auto 0; }
+    .filter-bar { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+    .filter-btn { font-family:'Share Tech Mono',monospace; font-size:0.62rem; letter-spacing:2px; text-transform:uppercase; padding:5px 14px; border-radius:20px; background:rgba(0,0,0,0.35); border:1px solid rgba(0,200,255,0.2); color:rgba(0,200,255,0.5); cursor:pointer; transition:all 0.25s; }
+    .filter-btn:hover,.filter-btn.active { border-color:#00c8ff; color:#00c8ff; background:rgba(0,200,255,0.08); box-shadow:0 0 10px rgba(0,200,255,0.1); }
+    .section-label { width:100%; font-family:'Share Tech Mono',monospace; font-size:0.7rem; letter-spacing:3px; text-transform:uppercase; color:rgba(0,200,255,0.4); padding-left:4px; display:flex; align-items:center; gap:10px; margin-top:6px; }
+    .section-label::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(0,200,255,0.2),transparent); }
+    .doc-card { width:100%; background:linear-gradient(145deg,rgba(10,30,50,0.9),rgba(5,15,30,0.95)); border:1px solid rgba(0,200,255,0.15); border-radius:14px; overflow:hidden; transition:all 0.3s; position:relative; }
+    .doc-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); }
+    .doc-card:hover { border-color:var(--accent); box-shadow:0 0 22px rgba(0,200,255,0.1); }
+    .accent-cyan{--accent:#00c8ff} .accent-green{--accent:#00ff88} .accent-orange{--accent:#ff9f43} .accent-purple{--accent:#a855f7} .accent-red{--accent:#ff4757}
+    .card-head { display:flex; align-items:center; gap:14px; padding:18px 22px 14px; cursor:pointer; user-select:none; }
+    .card-icon { font-size:1.5rem; width:42px; height:42px; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.3); border-radius:10px; border:1px solid rgba(255,255,255,0.08); flex-shrink:0; }
+    .card-meta { flex:1; min-width:0; }
+    .card-title { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:600; color:#e0f0ff; letter-spacing:1px; }
+    .card-subtitle { font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:rgba(200,230,240,0.4); letter-spacing:1px; margin-top:2px; }
+    .card-badges { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+    .badge { font-family:'Share Tech Mono',monospace; font-size:0.55rem; padding:2px 8px; border-radius:20px; background:rgba(0,0,0,0.4); border:1px solid var(--accent); color:var(--accent); letter-spacing:1px; text-transform:uppercase; }
+    .chevron { font-size:1rem; color:rgba(0,200,255,0.35); transition:transform 0.3s; flex-shrink:0; }
+    .doc-card.open .chevron { transform:rotate(180deg); }
+    .card-body { max-height:0; overflow:hidden; transition:max-height 0.5s cubic-bezier(0.4,0,0.2,1); }
+    .doc-card.open .card-body { max-height:900px; }
+    .card-desc { padding:0 22px 14px; font-family:'Share Tech Mono',monospace; font-size:0.64rem; line-height:1.7; color:rgba(200,230,240,0.45); border-top:1px solid rgba(0,200,255,0.08); padding-top:14px; }
+    .pdf-embed { width:100%; height:520px; border:none; background:#010810; display:block; }
+    .excel-wrap { padding:0 22px 22px; overflow-x:auto; }
+    .excel-table { width:100%; border-collapse:collapse; font-family:'Share Tech Mono',monospace; font-size:0.6rem; }
+    .excel-table th { background:rgba(0,200,255,0.07); color:#00c8ff; font-weight:600; letter-spacing:1px; text-transform:uppercase; padding:7px 8px; text-align:center; border-bottom:1px solid rgba(0,200,255,0.15); white-space:nowrap; }
+    .excel-table th:first-child { text-align:left; color:rgba(200,230,240,0.5); }
+    .excel-table td { padding:6px 8px; text-align:center; border-bottom:1px solid rgba(0,200,255,0.06); color:rgba(200,230,240,0.4); }
+    .excel-table td:first-child { text-align:left; color:rgba(200,230,240,0.6); font-weight:600; }
+    .excel-table .score { display:inline-block; width:22px; height:22px; line-height:22px; border-radius:50%; font-weight:700; font-size:0.62rem; text-align:center; }
+    .score-1{background:rgba(255,71,87,0.2);color:#ff4757;border:1px solid rgba(255,71,87,0.3)} .score-2{background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.3)} .score-3{background:rgba(0,255,136,0.2);color:#00ff88;border:1px solid rgba(0,255,136,0.3)} .score-4{background:rgba(0,200,255,0.2);color:#00c8ff;border:1px solid rgba(0,200,255,0.3)} .score-5{background:rgba(168,85,247,0.2);color:#a855f7;border:1px solid rgba(168,85,247,0.3)}
+    .excel-table .row-label { color:rgba(200,230,240,0.35); font-size:0.55rem; }
+    .maturity-legend { display:flex; gap:14px; flex-wrap:wrap; padding:10px 22px 18px; justify-content:center; }
+    .maturity-legend-item { display:flex; align-items:center; gap:6px; font-family:'Share Tech Mono',monospace; font-size:0.55rem; color:rgba(200,230,240,0.4); letter-spacing:1px; }
+    .maturity-legend-dot { width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.55rem; font-weight:700; }
+    .footer-info { margin-top:16px; text-align:center; font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:rgba(200,230,240,0.25); letter-spacing:2px; }
+    .footer-info a { color:rgba(0,200,255,0.45); text-decoration:none; }
+    .footer-info a:hover { color:rgba(0,200,255,0.7); }
+    @media(max-width:600px){.title-main{font-size:1.6rem;letter-spacing:3px}.pdf-embed{height:380px}}
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="page-container">
+  <div class="title-section">
+    <div class="title-main">Academic Portfolio</div>
+    <div class="title-sub">SnowBe Online — Security Coursework</div>
+    <div class="title-line"></div>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterDocs('all')">All</button>
+    <button class="filter-btn" onclick="filterDocs('plan')">Security Plan</button>
+    <button class="filter-btn" onclick="filterDocs('policy')">Policies</button>
+    <button class="filter-btn" onclick="filterDocs('assessment')">Assessment</button>
+    <button class="filter-btn" onclick="filterDocs('casestudy')">Case Study</button>
+  </div>
+
+  <!-- SECURITY PLAN -->
+  <div class="section-label">Security Plan</div>
+  <div class="doc-card accent-cyan" data-category="plan" id="card-secplan">
+    <div class="card-head" onclick="toggleCard('card-secplan')">
+      <div class="card-icon">📋</div>
+      <div class="card-meta">
+        <div class="card-title">SnowBe Online — Security Plan</div>
+        <div class="card-subtitle">Group 4 Collaboration · Week 4</div>
+        <div class="card-badges">
+          <span class="badge">Group Project</span>
+          <span class="badge">NIST 800-53</span>
+          <span class="badge">PCI DSS</span>
+        </div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-desc">Comprehensive information security plan developed collaboratively with Group 4. Covers the full scope of SnowBe Online IT governance including access control policies, physical security, network security, software management, password policy, firewall and remote access standards. Includes NIST 800-53 access control mappings AC-1 through AC-19, PCI DSS compliance requirements, exception/exemption workflows, and a versioned change history.</div>
+      <iframe class="pdf-embed" src="https://docs.google.com/gview?url=https://raw.githubusercontent.com/ghosthacks/academic-security-portfolio/main/Group4_Security_Plan_week4.pdf&embedded=true" type="application/pdf"></iframe>
+    </div>
+  </div>
+
+  <!-- POLICIES -->
+  <div class="section-label">Policies</div>
+  <div class="doc-card accent-orange" data-category="policy" id="card-patch">
+    <div class="card-head" onclick="toggleCard('card-patch')">
+      <div class="card-icon">🛡️</div>
+      <div class="card-meta">
+        <div class="card-title">Patch Management Policy</div>
+        <div class="card-subtitle">Individual Policy · Week 8</div>
+        <div class="card-badges">
+          <span class="badge">Individual</span>
+          <span class="badge">Vulnerability Mgmt</span>
+          <span class="badge">SLA Enforcement</span>
+        </div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-desc">Defines SnowBe patch management lifecycle including roles across Executive Sponsor, Security Ops, System/Application Owners, DevSecOps, and Endpoint Management. Establishes tiered SLAs Critical 7 days, High 14, Medium 30, Low 90, a structured escalation path, compensating control procedures, and enforcement mechanisms including NAC quarantine and VPN blocking for non-compliant assets.</div>
+      <iframe class="pdf-embed" src="https://docs.google.com/gview?url=https://raw.githubusercontent.com/ghosthacks/academic-security-portfolio/main/Patch_Management_Policy.pdf&embedded=true" type="application/pdf"></iframe>
+    </div>
+  </div>
+  <div class="doc-card accent-green" data-category="policy" id="card-sdlc">
+    <div class="card-head" onclick="toggleCard('card-sdlc')">
+      <div class="card-icon">⚙️</div>
+      <div class="card-meta">
+        <div class="card-title">Systems Development Life Cycle (SDLC) Policy</div>
+        <div class="card-subtitle">Individual Policy · Week 8</div>
+        <div class="card-badges">
+          <span class="badge">Individual</span>
+          <span class="badge">DevSecOps</span>
+          <span class="badge">Secure SDLC</span>
+        </div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-desc">Governs all software and systems development at SnowBe. Defines a phased approach from requirements through maintenance, enforcing separation of dev/test/prod environments, secure coding standards, and role-based access controls. Covers data classification Level I through III, DevSecOps CI-CD pipeline requirements, UAT sign-off procedures, and mandates that Level I systems be developed solely by SnowBe IT.</div>
+      <iframe class="pdf-embed" src="https://docs.google.com/gview?url=https://raw.githubusercontent.com/ghosthacks/academic-security-portfolio/main/SDLC_Policy.pdf&embedded=true" type="application/pdf"></iframe>
+    </div>
+  </div>
+  <div class="doc-card accent-purple" data-category="policy" id="card-maturity">
+    <div class="card-head" onclick="toggleCard('card-maturity')">
+      <div class="card-icon">📈</div>
+      <div class="card-meta">
+        <div class="card-title">Security Maturity Policy</div>
+        <div class="card-subtitle">Individual Policy · Week 8</div>
+        <div class="card-badges">
+          <span class="badge">Individual</span>
+          <span class="badge">CIS Controls</span>
+          <span class="badge">NIST CSF</span>
+          <span class="badge">Maturity Model</span>
+        </div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-desc">Establishes SnowBe enterprise cybersecurity maturity model mapped to CIS Critical Security Controls and NIST CSF. Defines a 5-level maturity scale Initial to Optimizing, annual STARR questionnaire scoring, GRC platform integration, and a POA and M remediation lifecycle. Includes tiered exception workflows, quarterly scorecards, and escalation paths up to the Executive Risk Committee.</div>
+      <iframe class="pdf-embed" src="https://docs.google.com/gview?url=https://raw.githubusercontent.com/ghosthacks/academic-security-portfolio/main/Security_Maturity_Policy.pdf&embedded=true" type="application/pdf"></iframe>
+    </div>
+  </div>
+
+  <!-- ASSESSMENT -->
+  <div class="section-label">Assessment & Analysis</div>
+  <div class="doc-card accent-red" data-category="assessment" id="card-answers">
+    <div class="card-head" onclick="toggleCard('card-answers')">
+      <div class="card-icon">📝</div>
+      <div class="card-meta">
+        <div class="card-title">CMMC Security Domain Prioritization</div>
+        <div class="card-subtitle">Individual Assessment · Week 3</div>
+        <div class="card-badges">
+          <span class="badge">Individual</span>
+          <span class="badge">CMMC</span>
+          <span class="badge">NIST 800-171</span>
+          <span class="badge">CUI Protection</span>
+        </div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-desc">Ranked and justified 17 CMMC security domains for SnowBe using a protect people first then systems philosophy. Mapped specific CMMC practices to NIST 800-171 controls and proposed actionable remediation steps for each. Key insight: wiring HR Joiner-Mover-Leaver workflows directly into access control to automate CUI protection across personnel changes.</div>
+      <iframe class="pdf-embed" src="https://docs.google.com/gview?url=https://raw.githubusercontent.com/ghosthacks/academic-security-portfolio/main/Harris_Nathan_answers_week3.pdf&embedded=true" type="application/pdf"></iframe>
+    </div>
+  </div>
+  <div class="doc-card accent-orange" data-category="assessment" id="card-ratings">
+    <div class="card-head" onclick="toggleCard('card-ratings')">
+      <div class="card-icon">📊</div>
+      <div class="card-meta">
+        <div class="card-title">SnowBe Security Maturity Ratings</div>
+        <div class="card-subtitle">Individual Assessment · Week 3</div>
+        <div class="card-badges">
+          <span class="badge">Individual</span>
+          <span class="badge">Maturity Scoring</span>
+          <span class="badge">17 Domains</span>
+        </div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-desc">Scored SnowBe current cybersecurity maturity across 17 security domains on a 1 to 5 scale. Most domains landed at Level 1 Initial reflecting SnowBe historically relaxed security posture. Four domains Awareness and Training, Incident Response, Maintenance, and Recovery scored Level 2 Repeatable, indicating slightly more established processes in those areas.</div>
+      <div class="excel-wrap">
+        <table class="excel-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;min-width:90px;">Domain</th>
+              <th>AC</th><th>AM</th><th>AU</th><th>AT</th><th>CM</th><th>IA</th>
+              <th>IR</th><th>MA</th><th>MP</th><th>PS</th><th>PE</th><th>RE</th>
+              <th>RM</th><th>CA</th><th>SA</th><th>SC</th><th>SI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Maturity Score</td>
+              <td><span class="score score-1">1</span></td><td><span class="score score-1">1</span></td><td><span class="score score-1">1</span></td><td><span class="score score-2">2</span></td><td><span class="score score-1">1</span></td><td><span class="score score-1">1</span></td>
+              <td><span class="score score-2">2</span></td><td><span class="score score-2">2</span></td><td><span class="score score-1">1</span></td><td><span class="score score-1">1</span></td><td><span class="score score-1">1</span></td><td><span class="score score-2">2</span></td>
+              <td><span class="score score-1">1</span></td><td><span class="score score-1">1</span></td><td><span class="score score-1">1</span></td><td><span class="score score-1">1</span></td><td><span class="score score-1">1</span></td>
+            </tr>
+            <tr>
+              <td class="row-label">Level 1 - Initial</td>
+              <td>✓</td><td>✓</td><td>✓</td><td></td><td>✓</td><td>✓</td>
+              <td></td><td></td><td>✓</td><td>✓</td><td>✓</td><td></td>
+              <td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td>
+            </tr>
+            <tr>
+              <td class="row-label">Level 2 - Repeatable</td>
+              <td></td><td></td><td></td><td>✓</td><td></td><td></td>
+              <td>✓</td><td>✓</td><td></td><td></td><td></td><td>✓</td>
+              <td></td><td></td><td></td><td></td><td></td>
+            </tr>
+            <tr><td class="row-label">Level 3 - Defined</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="row-label">Level 4 - Quantitative</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="row-label">Level 5 - Optimizing</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="maturity-legend">
+        <div class="maturity-legend-item"><div class="maturity-legend-dot score-1">1</div> Initial</div>
+        <div class="maturity-legend-item"><div class="maturity-legend-dot score-2">2</div> Repeatable</div>
+        <div class="maturity-legend-item"><div class="maturity-legend-dot score-3">3</div> Defined</div>
+        <div class="maturity-legend-item"><div class="maturity-legend-dot score-4">4</div> Quantitative</div>
+        <div class="maturity-legend-item"><div class="maturity-legend-dot score-5">5</div> Optimizing</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE STUDY -->
+  <div class="section-label">Case Study</div>
+  <div class="doc-card accent-cyan" data-category="casestudy" id="card-casestudy">
+    <div class="card-head" onclick="toggleCard('card-casestudy')">
+      <div class="card-icon">🏢</div>
+      <div class="card-meta">
+        <div class="card-title">SnowBe Online — Security Case Study</div>
+        <div class="card-subtitle">Case Study · Weeks 2–4</div>
+        <div class="card-badges">
+          <span class="badge">Case Study</span>
+          <span class="badge">NIST RMF</span>
+          <span class="badge">PCI DSS</span>
+          <span class="badge">AWS</span>
+        </div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-desc">Full-scope security case study for SnowBe Online a fictional 100M lifestyle brand running e-commerce on AWS. Analyzes their technical infrastructure 20 desktops, 30 VPN laptops, 6 on-prem and cloud servers against NIST Risk Management Framework. Identifies critical gaps: firmware updates, patch management, anti-virus, overly permissive access controls, unsecured server rooms, outdated WordPress, missing PCI compliance, and absent login audit trails.</div>
+      <iframe class="pdf-embed" src="https://docs.google.com/gview?url=https://raw.githubusercontent.com/ghosthacks/academic-security-portfolio/main/SnowBe_Case_Study-2-4.pdf&embedded=true" type="application/pdf"></iframe>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer-info">
+    <div>GHOSTHACKS — ACADEMIC PORTFOLIO — 2025</div>
+    <div style="margin-top:4px;">
+      <a href="https://github.com/ghosthacks/academic-security-portfolio" target="_blank" rel="noopener noreferrer">GitHub: ghosthacks/academic-security-portfolio</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  for(var i=0;i<18;i++){
+    var p=document.createElement('div');
+    p.className='particle';
+    var s=1+Math.random()*2;
+    p.style.left=(Math.random()*100)+'%';
+    p.style.width=s+'px';p.style.height=s+'px';
+    p.style.animationDelay=(Math.random()*8)+'s';
+    p.style.animationDuration=(8+Math.random()*10)+'s';
+    document.body.appendChild(p);
+  }
+})();
+function toggleCard(id){document.getElementById(id).classList.toggle('open');}
+function filterDocs(cat){
+  document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+  event.target.classList.add('active');
+  document.querySelectorAll('.doc-card').forEach(function(c){
+    if(cat==='all'||c.dataset.category===cat){c.style.display='flex';}
+    else{c.style.display='none';c.classList.remove('open');}
+  });
+  document.querySelectorAll('.section-label').forEach(function(l){
+    var n=l.nextElementSibling,v=false;
+    while(n&&n.classList&&!n.classList.contains('section-label')){
+      if(n.classList.contains('doc-card')&&n.style.display!=='none'){v=true;break;}
+      n=n.nextElementSibling;
+    }
+    l.style.display=v?'flex':'none';
+  });
+}
+</script>
+</body>
+</html>
